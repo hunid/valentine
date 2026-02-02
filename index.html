@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .flowers {
+            font-size: 60px;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 42px;
+            color: #ff1744;
+            margin-bottom: 50px;
+            text-align: center;
+            padding: 0 20px;
+            font-weight: 600;
+        }
+
+        .taunt-message {
+            position: fixed;
+            font-size: 18px;
+            font-weight: 600;
+            color: #000000;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+            animation: fadeInOut 2s ease-in-out;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: scale(0.8); }
+            20% { opacity: 1; transform: scale(1.1); }
+            80% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.9); }
+        }
+
+        .buttons-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .button {
+            padding: 20px 40px;
+            border-radius: 25px;
+            border: none;
+            font-size: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        #yesBtn {
+            background-color: #ff1744;
+            color: white;
+            font-size: 32px;
+            padding: 25px 60px;
+            margin-right: 20px;
+        }
+
+        #noBtn {
+            background-color: #e0e0e0;
+            color: #666;
+            font-size: 20px;
+            padding: 15px 35px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .success-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .success-screen.show {
+            display: block;
+        }
+
+        .success-screen h2 {
+            font-size: 80px;
+            color: #ff1744;
+            margin-bottom: 30px;
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-screen img {
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 30px;
+            animation: fall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                top: -10%;
+            }
+            100% {
+                opacity: 0;
+                top: 110%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    
+    <div id="questionScreen">
+        <div class="flowers">🌹💐🌸🌺🌷</div>
+        <h1>Jordan, will you be my valentine?</h1>
+        <div class="buttons-container">
+            <button class="button" id="yesBtn">Yes! 💕</button>
+            <button class="button" id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div class="success-screen" id="successScreen">
+        <h2>YAY! 🎉</h2>
+        <p style="font-size: 24px; color: #ff1744; margin-bottom: 20px; font-weight: 500;">See ya at Sugarfish on Wednesday, 1/11! 🍣</p>
+        <img src="happy-cat.jpg" alt="Happy celebration">
+    </div>
+
+    <div class="success-screen" id="noScreen">
+        <h2>😢</h2>
+        <p style="font-size: 20px; color: #333; margin-bottom: 20px; font-weight: 500;">I thought it was im-paw-sible for you to click no!</p>
+        <img src="sad-cat.jpg" alt="Sad cat">
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionScreen = document.getElementById('questionScreen');
+        const successScreen = document.getElementById('successScreen');
+        const heartsContainer = document.getElementById('hearts');
+        
+        let hoverCount = 0;
+        let lastMoveTime = 0;
+        const tauntMessages = [
+            "Meow! 🐱",
+            "Can't catch me! 😹",
+            "Nice try! 😸",
+            "Too slow! 🏃‍♀️",
+            "Nope! 😺",
+            "Almost! 😼"
+        ];
+
+        // Track mouse position and move button if too close
+        document.addEventListener('mousemove', (e) => {
+            // Throttle to prevent too many moves at once
+            const now = Date.now();
+            if (now - lastMoveTime < 50) return; // 50ms throttle
+            
+            const noRect = noBtn.getBoundingClientRect();
+            const noCenterX = noRect.left + noRect.width / 2;
+            const noCenterY = noRect.top + noRect.height / 2;
+            
+            // Calculate distance from cursor to button center
+            const distance = Math.sqrt(
+                Math.pow(e.clientX - noCenterX, 2) + 
+                Math.pow(e.clientY - noCenterY, 2)
+            );
+            
+            // If within 5 pixels, move the button
+            if (distance < 5 + noRect.width / 2) {
+                moveNoButton();
+                lastMoveTime = now;
+            }
+        });
+
+        // Make "No" button run away
+        function moveNoButton() {
+            hoverCount++;
+            
+            // Show taunt message after 2nd attempt
+            if (hoverCount >= 2) {
+                showTauntMessage();
+            }
+            
+            // After 4 hovers, make it move with glide animation
+            if (hoverCount >= 4) {
+                noBtn.style.transition = 'left 0.5s ease-out, top 0.5s ease-out';
+            } else {
+                noBtn.style.transition = 'none';
+            }
+            
+            // Switch to fixed positioning when it needs to move
+            noBtn.style.position = 'fixed';
+            
+            // Get current position and determine opposite section
+            const currentRect = noBtn.getBoundingClientRect();
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            // Determine current quadrant
+            const currentLeft = currentRect.left < windowWidth / 2;
+            const currentTop = currentRect.top < windowHeight / 2;
+            
+            const buffer = 10;
+            let randomX, randomY;
+            let attempts = 0;
+            const maxAttempts = 100;
+            
+            // Keep trying until we find a valid position in opposite section
+            do {
+                // Move to opposite horizontal section
+                if (currentLeft) {
+                    // Currently on left, move to right half
+                    randomX = Math.max(windowWidth / 2 + 20, 
+                                      Math.random() * (windowWidth / 2 - noBtn.offsetWidth - 20) + windowWidth / 2);
+                } else {
+                    // Currently on right, move to left half
+                    randomX = Math.max(20, Math.random() * (windowWidth / 2 - noBtn.offsetWidth - 40));
+                }
+                
+                // Move to opposite vertical section
+                if (currentTop) {
+                    // Currently on top, move to bottom half
+                    randomY = Math.max(windowHeight / 2 + 20,
+                                      Math.random() * (windowHeight / 2 - noBtn.offsetHeight - 20) + windowHeight / 2);
+                } else {
+                    // Currently on bottom, move to top half
+                    randomY = Math.max(20, Math.random() * (windowHeight / 2 - noBtn.offsetHeight - 40));
+                }
+                
+                attempts++;
+            } while (isOverlapping(randomX, randomY) && attempts < maxAttempts);
+            
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+        
+        // Check if No button would overlap with Yes button
+        function isOverlapping(noX, noY) {
+            const yesRect = yesBtn.getBoundingClientRect();
+            const noRect = {
+                left: noX,
+                right: noX + noBtn.offsetWidth,
+                top: noY,
+                bottom: noY + noBtn.offsetHeight
+            };
+            
+            const buffer = 10;
+            
+            // Check if rectangles overlap (with buffer)
+            return !(noRect.right + buffer < yesRect.left || 
+                    noRect.left - buffer > yesRect.right || 
+                    noRect.bottom + buffer < yesRect.top || 
+                    noRect.top - buffer > yesRect.bottom);
+        }
+        
+        // Show random taunt message
+        function showTauntMessage() {
+            const message = document.createElement('div');
+            message.className = 'taunt-message';
+            message.textContent = tauntMessages[Math.floor(Math.random() * tauntMessages.length)];
+            
+            // Position near the No button
+            const noRect = noBtn.getBoundingClientRect();
+            message.style.left = (noRect.left + noRect.width / 2 - 50) + 'px';
+            message.style.top = (noRect.top - 50) + 'px';
+            
+            document.body.appendChild(message);
+            
+            // Remove after animation
+            setTimeout(() => message.remove(), 2000);
+        }
+
+        // Handle "Yes" click
+        yesBtn.addEventListener('click', () => {
+            questionScreen.style.display = 'none';
+            successScreen.classList.add('show');
+            createHearts();
+        });
+
+        // Handle "No" click (just in case they manage to click it)
+        noBtn.addEventListener('click', () => {
+            questionScreen.style.display = 'none';
+            document.getElementById('noScreen').classList.add('show');
+        });
+
+        // Create falling hearts animation
+        function createHearts() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = '❤️';
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    heart.style.animationDelay = Math.random() * 2 + 's';
+                    heartsContainer.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 5000);
+                }, i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
